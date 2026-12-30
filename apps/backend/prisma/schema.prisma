@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum BookingSource {
+  WEBSITE
+  PHONE
+  THIRD_PARTY
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+  CLEANING
+}
+
+model Hotel {
+  id         String         @id @default(cuid())
+  name       String
+  address    String
+  createdAt  DateTime       @default(now())
+  categories RoomCategory[]
+  rooms      Room[]
+}
+
+model RoomCategory {
+  id           String   @id @default(cuid())
+  hotelId      String
+  name         String
+  basePrice    Decimal
+  maxOccupancy Int
+  amenities    Json
+  hotel        Hotel    @relation(fields: [hotelId], references: [id])
+  rooms        Room[]
+
+  @@index([hotelId])
+}
+
+model Room {
+  id          String       @id @default(cuid())
+  hotelId     String
+  categoryId  String
+  roomNumber  String
+  floor       Int
+  status      RoomStatus   @default(AVAILABLE)
+  hotel       Hotel        @relation(fields: [hotelId], references: [id])
+  category    RoomCategory @relation(fields: [categoryId], references: [id])
+  bookings    Booking[]
+
+  @@unique([hotelId, roomNumber])
+  @@index([categoryId])
+}
+
+model Customer {
+  id            String    @id @default(cuid())
+  firstName     String
+  lastName      String
+  email         String    @unique
+  phone         String
+  loyaltyPoints Int       @default(0)
+  bookings      Booking[]
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  customerId      String
+  roomId          String
+  checkIn         DateTime
+  checkOut        DateTime
+  status          BookingStatus @default(PENDING)
+  totalPrice      Decimal
+  source          BookingSource @default(WEBSITE)
+  specialRequests String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  room            Room          @relation(fields: [roomId], references: [id])
+
+  @@index([roomId])
+  @@index([customerId])
+  @@index([status])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  action      String
+  details     Json
+  performedBy String
+  createdAt   DateTime @default(now())
+}
