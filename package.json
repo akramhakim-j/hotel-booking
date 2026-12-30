@@ -1,0 +1,19 @@
+{
+  "name": "hotel-booking",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "start:backend": "pnpm --filter backend dev",
+    "bootstrap": "pnpm install"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "prisma": "^5.20.0",
+    "turbo": "^1.11.4",
+    "typescript": "^5.6.2"
+  }
+}

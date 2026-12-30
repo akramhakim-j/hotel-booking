@@ -102,7 +102,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 ```bash
 cd apps/backend
 pnpm prisma migrate dev
-pnpm prisma db seed
+pnpm prisma:seed
 ```
 
 ### 6. Start all apps
@@ -176,4 +176,4 @@ See [`apps/backend/prisma/schema.prisma`](apps/backend/prisma/schema.prisma) for
 | `pnpm turbo test`                            | Run all tests                      |
 | `cd apps/backend && pnpm prisma studio`      | Open Prisma database browser       |
 | `cd apps/backend && pnpm prisma migrate dev` | Run migrations                     |
-| `cd apps/backend && pnpm prisma db seed`     | Seed the database                  |
+| `cd apps/backend && pnpm prisma:seed`     | Seed the database                  |
