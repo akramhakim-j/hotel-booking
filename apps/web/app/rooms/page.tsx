@@ -103,7 +103,12 @@ export default function RoomsPage() {
                   {room.status ?? 'Unknown'}
                 </span>
               </div>
-              <p className="mt-4 text-sm text-slate-600">Hotel: {room.hotel?.name ?? 'Unnamed hotel'}</p>
+              <p className="mt-4 text-sm text-slate-600">
+                Hotel:{' '}
+                {room.hotel?.name
+                  ? `${room.hotel.name}${room.hotel.address ? `, ${room.hotel.address}` : ''}`
+                  : 'Unnamed hotel'}
+              </p>
             </Link>
           ))}
           {rooms.length === 0 && (

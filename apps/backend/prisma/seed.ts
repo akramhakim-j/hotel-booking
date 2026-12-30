@@ -4,49 +4,49 @@ const prisma = new PrismaClient();
 
 async function main() {
   const hotel = await prisma.hotel.upsert({
-    where: { id: 'hotel-grand-oak' },
+    where: { slug: 'hotel-grand-oak' },
     update: {},
     create: {
-      id: 'hotel-grand-oak',
       name: 'Grand Oak Hotel',
       address: '123 Forest Avenue, Lakeside',
+      slug: 'hotel-grand-oak',
     },
   });
 
   const categories = await Promise.all([
     prisma.roomCategory.upsert({
-      where: { id: 'single-category' },
+      where: { slug: 'single-category' },
       update: {},
       create: {
-        id: 'single-category',
         hotelId: hotel.id,
         name: 'SINGLE',
         basePrice: 120.0,
         maxOccupancy: 1,
+        slug: 'single-category',
         amenities: ['Free Wi-Fi', 'Air Conditioning', 'Desk'],
       },
     }),
     prisma.roomCategory.upsert({
-      where: { id: 'double-category' },
+      where: { slug: 'double-category' },
       update: {},
       create: {
-        id: 'double-category',
         hotelId: hotel.id,
         name: 'DOUBLE',
         basePrice: 190.0,
         maxOccupancy: 2,
+        slug: 'double-category',
         amenities: ['Free Wi-Fi', 'Air Conditioning', 'Mini Bar'],
       },
     }),
     prisma.roomCategory.upsert({
-      where: { id: 'suite-category' },
+      where: { slug: 'suite-category' },
       update: {},
       create: {
-        id: 'suite-category',
         hotelId: hotel.id,
         name: 'SUITE',
         basePrice: 330.0,
         maxOccupancy: 4,
+        slug: 'suite-category',
         amenities: ['Suite Living Area', 'Complimentary Breakfast', 'Balcony'],
       },
     }),
@@ -55,15 +55,17 @@ async function main() {
   await Promise.all(
     Array.from({ length: 10 }, (_, index) => index + 1).map((index) => {
       const category = categories[Math.floor(Math.random() * categories.length)];
+      const floor = Math.floor((index - 1) / 4) + 1;
+      const roomNumber = floor * 100 + ((index - 1) % 4) + 1;
+
       return prisma.room.upsert({
-        where: { id: `room-${index}` },
+        where: { hotelId_roomNumber: { hotelId: hotel.id, roomNumber } },
         update: {},
         create: {
-          id: `room-${index}`,
           hotelId: hotel.id,
           categoryId: category.id,
-          roomNumber: `10${index}`,
-          floor: 1 + Math.floor((index - 1) / 4),
+          roomNumber,
+          floor,
           status: RoomStatus.AVAILABLE,
         },
       });
@@ -84,11 +86,8 @@ async function main() {
   const rooms = await prisma.room.findMany({ take: 2 });
 
   if (rooms.length === 2) {
-    await prisma.booking.upsert({
-      where: { id: 'booking-sample' },
-      update: {},
-      create: {
-        id: 'booking-sample',
+    await prisma.booking.create({
+      data: {
         customerId: customer.id,
         roomId: rooms[0].id,
         checkIn: new Date(Date.now() + 24 * 60 * 60 * 1000),

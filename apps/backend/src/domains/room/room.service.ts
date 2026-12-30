@@ -14,15 +14,24 @@ export class RoomService {
     if (!checkIn || !checkOut) {
       return this.prisma.room.findMany({
         where: { categoryId: categoryId ?? undefined },
-        include: { category: true },
+        include: { 
+          category: true,
+          hotel: true,
+        },
+        orderBy: { roomNumber: 'asc' }
       });
     }
 
     const start = new Date(checkIn);
     const end = new Date(checkOut);
+    const now = new Date();
 
     if (end <= start) {
       throw new BadRequestException('checkOut must be after checkIn');
+    }
+
+    if (start < now) {
+      throw new BadRequestException('checkIn must be in the future');
     }
 
     const bookedRooms = await this.prisma.booking.findMany({
@@ -41,7 +50,11 @@ export class RoomService {
         categoryId: categoryId ?? undefined,
         id: notAvailableIds.length ? { notIn: notAvailableIds } : undefined,
       },
-      include: { category: true },
+      include: { 
+        category: true,
+        hotel: true,
+      },
+      orderBy: { roomNumber: 'asc' }
     });
   }
 

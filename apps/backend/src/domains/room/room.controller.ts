@@ -1,5 +1,12 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RoomService } from './room.service';
 import { SearchRoomsDto } from './dtos/search-rooms.dto';
 import { createListResponse } from '../../common/utils/response-utils';
@@ -10,27 +17,62 @@ export class RoomController {
   constructor(private readonly roomService: RoomService) {}
 
   @Get('available')
-  @ApiOkResponse({ description: 'List available rooms' })
+  @ApiOperation({
+    summary: 'Search for available rooms',
+    description:
+      'Optionally filter rooms by categoryId and a check-in/check-out date range. If dates are supplied, both are required and check-out must be later than check-in; results include only rooms with AVAILABLE status and no overlapping pending, confirmed, or checked-in bookings. If dates are omitted, rooms are returned without an availability check. Each room includes its category.',
+  })
+  @ApiOkResponse({
+    description:
+      'A list response containing matching rooms in items and list metadata in meta.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'Query parameters are invalid: dates must be supplied together, use valid date values, and check-out must be later than check-in.',
+  })
   async getAvailableRooms(@Query() query: SearchRoomsDto) {
     const rooms = await this.roomService.findAvailable(query.checkIn, query.checkOut, query.categoryId);
     return createListResponse(rooms);
   }
 
   @Get('categories')
-  @ApiOkResponse({ description: 'List room categories' })
+  @ApiOperation({
+    summary: 'List room categories',
+    description: 'Returns all room categories available in the hotel system.',
+  })
+  @ApiOkResponse({
+    description:
+      'A list response containing room categories in items and list metadata in meta.',
+  })
   async getCategories() {
     const categories = await this.roomService.getCategories();
     return createListResponse(categories);
   }
 
   @Get(':id')
-  @ApiOkResponse({ description: 'Get room details' })
+  @ApiOperation({
+    summary: 'Get room details',
+    description:
+      'Returns a room by its identifier, including its category and hotel information.',
+  })
+  @ApiParam({ name: 'id', description: 'Unique identifier of the room.' })
+  @ApiOkResponse({ description: 'The room details, including category and hotel.' })
+  @ApiNotFoundResponse({ description: 'No room exists with the specified identifier.' })
   getRoom(@Param('id') id: string) {
     return this.roomService.getRoomById(id);
   }
 
   @Get(':id/history')
-  @ApiOkResponse({ description: 'Get room audit history' })
+  @ApiOperation({
+    summary: 'Get room audit history',
+    description:
+      'Returns audit log entries associated with the specified room, ordered from newest to oldest. The items array is empty if no history is recorded.',
+  })
+  @ApiParam({ name: 'id', description: 'Identifier of the room whose history is requested.' })
+  @ApiOkResponse({
+    description:
+      'A list response containing room audit entries in items and list metadata in meta.',
+  })
   async getRoomHistory(@Param('id') id: string) {
     const history = await this.roomService.getRoomHistory(id);
     return createListResponse(history);

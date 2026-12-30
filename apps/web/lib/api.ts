@@ -19,7 +19,9 @@ export interface Room {
   name?: string;
   status?: string;
   category?: RoomCategory;
-  hotel?: { name?: string };
+  hotel?: { 
+    name?: string; address?: string 
+  };
 }
 
 export interface RoomHistoryEntry {
