@@ -103,12 +103,20 @@ export default function RoomsPage() {
                   {room.status ?? 'Unknown'}
                 </span>
               </div>
-              <p className="mt-4 text-sm text-slate-600">
-                Hotel:{' '}
-                {room.hotel?.name
-                  ? `${room.hotel.name}${room.hotel.address ? `, ${room.hotel.address}` : ''}`
-                  : 'Unnamed hotel'}
-              </p>
+              <div className="mt-4 flex items-end justify-between gap-4">
+                <div className="min-w-0 text-sm">
+                  <p className="font-semibold text-slate-900">{room.hotel?.name || 'Unnamed hotel'}</p>
+                  {room.hotel?.address && <p className="text-slate-600">{room.hotel.address}</p>}
+                </div>
+                {typeof room.category?.basePrice === 'number' && Number.isFinite(room.category.basePrice) && (
+                  <div className="shrink-0 text-right">
+                    <p className="text-lg font-semibold text-slate-900">
+                      RM {room.category.basePrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    </p>
+                    <p className="text-xs text-slate-500">starts with</p>
+                  </div>
+                )}
+              </div>
             </Link>
           ))}
           {rooms.length === 0 && (
