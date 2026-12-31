@@ -1,14 +1,23 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  InternalServerErrorException,
+  Param,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiExtraModels,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { RoomService } from './room.service';
 import { SearchRoomsDto } from './dtos/search-rooms.dto';
+import { RoomsAvailabilityDto } from './dtos/rooms-availability.dto';
 import { createListResponse } from '../../common/utils/response-utils';
 
 @ApiTags('rooms')
@@ -22,9 +31,36 @@ export class RoomController {
     description:
       'Optionally filter rooms by categoryId and a check-in/check-out date range. If dates are supplied, both are required and check-out must be later than check-in; results include only rooms with AVAILABLE status and no overlapping pending, confirmed, or checked-in bookings. If dates are omitted, rooms are returned without an availability check. Each room includes its category.',
   })
+  @ApiExtraModels(RoomsAvailabilityDto)
   @ApiOkResponse({
     description:
-      'A list response containing matching rooms in items and list metadata in meta.',
+      'A response containing matching rooms in data.data and list metadata in data.meta.',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        data: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: getSchemaPath(RoomsAvailabilityDto) },
+            },
+            meta: {
+              type: 'object',
+              properties: {
+                total: { type: 'number' },
+                page: { type: 'number' },
+                limit: { type: 'number' },
+                totalPages: { type: 'number' },
+              },
+            },
+          },
+        },
+        timestamp: { type: 'string', format: 'date-time' },
+        requestId: { type: 'string' },
+      },
+    },
   })
   @ApiBadRequestResponse({
     description:
@@ -32,7 +68,40 @@ export class RoomController {
   })
   async getAvailableRooms(@Query() query: SearchRoomsDto) {
     const rooms = await this.roomService.findAvailable(query.checkIn, query.checkOut, query.categoryId);
-    return createListResponse(rooms);
+    const items: RoomsAvailabilityDto[] = rooms.map((room) => {
+      const amenities = room.category.amenities;
+      if (
+        !Array.isArray(amenities) ||
+        !amenities.every((amenity): amenity is string => typeof amenity === 'string')
+      ) {
+        throw new InternalServerErrorException(
+          `Room category ${room.category.id} has invalid amenities data`,
+        );
+      }
+
+      return {
+        id: room.id,
+        roomNumber: room.roomNumber,
+        floor: room.floor,
+        status: room.status,
+        category: {
+          id: room.category.id,
+          name: room.category.name,
+          basePrice: room.category.basePrice.toNumber(),
+          maxOccupancy: room.category.maxOccupancy,
+          amenities,
+          slug: room.category.slug,
+        },
+        hotel: {
+          id: room.hotel.id,
+          name: room.hotel.name,
+          address: room.hotel.address,
+          slug: room.hotel.slug,
+        },
+      };
+    });
+
+    return createListResponse<RoomsAvailabilityDto>(items);
   }
 
   @Get('categories')
