@@ -11,6 +11,7 @@ export interface ApiWrapper<T> {
 export interface RoomCategory {
   id: string;
   name: string;
+  slug?: string;
 }
 
 export interface Room {

@@ -15,38 +15,38 @@ async function main() {
 
   const categories = await Promise.all([
     prisma.roomCategory.upsert({
-      where: { slug: 'single-category' },
+      where: { slug: 'single-room' },
       update: {},
       create: {
         hotelId: hotel.id,
         name: 'SINGLE',
         basePrice: 120.0,
         maxOccupancy: 1,
-        slug: 'single-category',
+        slug: 'single-room',
         amenities: ['Free Wi-Fi', 'Air Conditioning', 'Desk'],
       },
     }),
     prisma.roomCategory.upsert({
-      where: { slug: 'double-category' },
+      where: { slug: 'double-room' },
       update: {},
       create: {
         hotelId: hotel.id,
         name: 'DOUBLE',
         basePrice: 190.0,
         maxOccupancy: 2,
-        slug: 'double-category',
+        slug: 'double-room',
         amenities: ['Free Wi-Fi', 'Air Conditioning', 'Mini Bar'],
       },
     }),
     prisma.roomCategory.upsert({
-      where: { slug: 'suite-category' },
+      where: { slug: 'suite-room' },
       update: {},
       create: {
         hotelId: hotel.id,
         name: 'SUITE',
         basePrice: 330.0,
         maxOccupancy: 4,
-        slug: 'suite-category',
+        slug: 'suite-room',
         amenities: ['Suite Living Area', 'Complimentary Breakfast', 'Balcony'],
       },
     }),
