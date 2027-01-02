@@ -12,7 +12,8 @@ export interface RoomCategory {
   id: string;
   name: string;
   slug?: string;
-  basePrice?: number;
+  basePrice?: number | string;
+  maxOccupancy?: number;
 }
 
 export interface Room {

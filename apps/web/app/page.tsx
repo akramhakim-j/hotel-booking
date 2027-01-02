@@ -1,62 +1,131 @@
-import Link from 'next/link';
+'use client';
+
+import { FormEvent, useEffect, useState } from 'react';
+import { fetchAvailableRooms, fetchRoomCategories, Room, RoomCategory } from '../lib/api';
+import { HotelFooter, HotelHeader } from '../components/hotel-header';
+import { RoomCard } from '../components/room-card';
+import { Button } from '../components/ui';
+import shared from '../components/ui.module.css';
+import styles from './home.module.css';
+
+type Search = { checkIn: string; checkOut: string; categoryId: string };
+
+function futureDate(days: number) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
 
 export default function HomePage() {
+  const [categories, setCategories] = useState<RoomCategory[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [form, setForm] = useState<Search>({ checkIn: '', checkOut: '', categoryId: '' });
+  const [search, setSearch] = useState<Search | null>(null);
+  const [minimumDate, setMinimumDate] = useState('');
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [roomsError, setRoomsError] = useState<string | null>(null);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const initial = { checkIn: futureDate(1), checkOut: futureDate(3), categoryId: '' };
+    setMinimumDate(initial.checkIn);
+    setForm(initial);
+    setSearch(initial);
+    fetchRoomCategories()
+      .then((data) => { if (active) setCategories(data); })
+      .catch(() => { if (active) setCategoriesError('Unable to load room categories. Please try again later.'); })
+      .finally(() => { if (active) setLoadingCategories(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!search) return;
+    let active = true;
+    setLoading(true);
+    setRoomsError(null);
+    fetchAvailableRooms({
+      checkIn: search.checkIn,
+      checkOut: search.checkOut,
+      categoryId: search.categoryId || undefined,
+    })
+      .then((data) => { if (active) setRooms(data); })
+      .catch(() => { if (active) setRoomsError('Unable to check availability. Please try again.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [search]);
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (form.checkOut <= form.checkIn) {
+      setRoomsError('Check-out must be after check-in.');
+      return;
+    }
+    setSearch({ ...form });
+  }
+
+  const displayedCategories = search?.categoryId
+    ? categories.filter((category) => category.id === search.categoryId)
+    : categories;
+
   return (
-    <main className="container pt-8">
-      <section
-        className="card relative overflow-hidden bg-cyan-700 text-white"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(3, 105, 161, 0.72), rgba(56, 189, 248, 0.62)), url('/images/hotel-lobby.png')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="relative space-y-6 p-8 md:p-12">
-          <div className="max-w-2xl space-y-4">
-            <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur">
-                Fast booking flow
-            </span>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Book rooms fast with a modern hotel frontend.</h1>
-            <p className="text-slate-100/90 max-w-xl text-lg">
-              Browse available rooms, reserve a stay, and review staff status from a clean dashboard built with Next.js and Tailwind.
-            </p>
-          </div>
+    <div className={styles.home}>
+      <HotelHeader />
 
-          <div className="grid gap-3 sm:max-w-md sm:grid-cols-3">
-            <Link href="/rooms" className="rounded-full bg-white px-5 py-3 text-center font-semibold text-cyan-700 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-50">
-              Rooms
-            </Link>
-            <Link href="/booking" className="rounded-full bg-white px-5 py-3 text-center font-semibold text-cyan-700 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-50">
-              Booking
-            </Link>
-            <Link href="/staff" className="rounded-full bg-white px-5 py-3 text-center font-semibold text-cyan-700 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-50">
-              Staff
-            </Link>
+      <main className={`${shared.container} ${styles.main}`}>
+        <section className={styles.hero}>
+          <div className={styles.heroContent}>
+            <p className={`${shared.eyebrow} ${styles.heroEyebrow}`}>George Town / Penang</p>
+            <h1>Slow mornings.<br />Memorable stays.</h1>
+            <p>A boutique hotel tucked between the heritage<br className={styles.desktopBreak} /> streets of George Town and the sea.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mt-8 grid gap-4 md:grid-cols-3">
-        <div className="card p-6">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Browse availability</h2>
-          <p className="text-slate-600">
-            Search available rooms by date and category, then click through to details for room history and booking options.
-          </p>
-        </div>
-        <div className="card p-6">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Create bookings</h2>
-          <p className="text-slate-600">
-            Create a reservation quickly and cancel it afterward with a single action. Every call is backed by the API.
-          </p>
-        </div>
-        <div className="card p-6">
-          <h2 className="mb-3 text-xl font-semibold text-slate-900">Staff insights</h2>
-          <p className="text-slate-600">
-            View occupancy, arrivals, departures, and current room status directly from the staff endpoints.
-          </p>
-        </div>
-      </section>
-    </main>
+        <form id="availability" className={styles.search} onSubmit={handleSearch}>
+          <label>
+            <span>Check-in</span>
+            <input type="date" required min={minimumDate} value={form.checkIn}
+              onChange={(event) => setForm({ ...form, checkIn: event.target.value })} />
+          </label>
+          <label>
+            <span>Check-out</span>
+            <input type="date" required min={form.checkIn || minimumDate} value={form.checkOut}
+              onChange={(event) => setForm({ ...form, checkOut: event.target.value })} />
+          </label>
+          <label>
+            <span>Room category</span>
+            <select value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: event.target.value })}>
+              <option value="">All categories</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+          </label>
+          <Button type="submit">Check availability <span aria-hidden="true">→</span></Button>
+        </form>
+
+        <section id="rooms" className={styles.rooms}>
+          <p className={shared.eyebrow}>Rooms &amp; suites</p>
+          <h2 className={shared.sectionTitle}>Find your kind of quiet</h2>
+          <p className={styles.intro}>Room categories, each with its own sense of place.</p>
+          {categoriesError && <p className={styles.error} role="alert">{categoriesError}</p>}
+          {roomsError && <p className={styles.error} role="alert">{roomsError}</p>}
+          {(loading || loadingCategories) && <p className={styles.status} role="status">Loading rooms and availability...</p>}
+          {!loading && !roomsError && search && (
+            <p className={styles.status}>Availability for {search.checkIn} to {search.checkOut}</p>
+          )}
+          <div className={styles.roomGrid}>
+            {displayedCategories.map((category) => (
+              <RoomCard
+                key={category.id}
+                category={category}
+                availableRooms={!loading && !roomsError && search ? rooms.filter((room) => room.category?.id === category.id) : null}
+              />
+            ))}
+          </div>
+          {!categoriesError && categories.length === 0 && !loadingCategories && <p className={styles.status}>No room categories are currently available.</p>}
+        </section>
+      </main>
+      <HotelFooter />
+    </div>
   );
 }

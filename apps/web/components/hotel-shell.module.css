@@ -1,0 +1,18 @@
+.header { background: var(--color-surface-warm); border-bottom: 1px solid var(--color-border-header); }
+.headerInner { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.4rem; font-weight: 700; white-space: nowrap; }
+.logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--color-brand); color: var(--color-inverse); font-size: 1.6rem; line-height: 1; }
+.nav { display: flex; align-items: center; gap: 2rem; font-size: .85rem; font-weight: 600; }
+.nav a:not(.navButton):hover { color: var(--color-accent); }
+.nav a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.footer { background: var(--color-footer); color: var(--color-inverse); }
+.footerInner { min-height: 85px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.footer strong { font-size: 1.4rem; }
+.footer span { color: var(--color-inverse-muted); font-size: .8rem; }
+
+@media (max-width: 700px) {
+  .headerInner { padding: .8rem 0; flex-wrap: wrap; }
+  .nav { width: 100%; gap: 1rem; justify-content: space-between; font-size: .75rem; }
+  .nav .navButton { min-height: 40px; padding: .65rem .8rem; font-size: .75rem; }
+  .footerInner { padding: 1.5rem 0; flex-direction: column; align-items: flex-start; }
+}

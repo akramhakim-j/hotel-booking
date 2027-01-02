@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -8,6 +11,10 @@ const navLinks = [
 ];
 
 export default function SiteHeader() {
+  const pathname = usePathname();
+
+  if (pathname === '/') return null;
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       <div className="container flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between">

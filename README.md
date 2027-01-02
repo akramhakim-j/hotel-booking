@@ -49,6 +49,18 @@ hotel-booking/
 
 ---
 
+## Frontend UI
+
+The homepage's shared colors and font stacks are CSS variables in
+`apps/web/app/globals.css`. The locally hosted Inter Latin fonts are loaded through `next/font` in
+`apps/web/app/layout.tsx` for reuse across the app. Reuse the layout and typography classes in
+`apps/web/components/ui.module.css`, and the `Button`, `ButtonLink`, and
+`Badge` components in `apps/web/components/ui.tsx`. The hotel header, footer,
+and room card are also available in `apps/web/components/`. Existing pages
+retain their current styling until they are redesigned.
+
+---
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) v18+
